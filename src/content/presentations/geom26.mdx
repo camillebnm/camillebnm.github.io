@@ -1,0 +1,565 @@
+---
+title: "Réunion Géométrie"
+description: "Enhancing MLPs to Represent Functions with Controlled Non-differentiability"
+date: 2026-12-11
+author: ""
+draft: false
+---
+
+import Presentation from "../../components/Presentation.astro";
+import Slide from "../../components/Slide.astro";
+import PdfImg from "../../components/PdfImg.astro";
+import SvgImg from "../../components/SvgImg.astro";
+import PlyVideo from "../../components/PlyVideo.astro";
+import ShaderCanvas from "../../components/ShaderCanvas.astro";
+
+<Presentation>
+
+
+<Slide>
+# Réunion Géométrie
+
+### From shape morphing to morphing on shape
+
+<div style={{ inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', pointerEvents: 'none', zIndex: 10 }}>
+  <span style={{ fontSize: '15rem', fontWeight: 900, color: 'rgba(230,40,40,0.75)' }}>WIP</span>
+</div>
+
+11/12/2026, Camille Buonomo
+</Slide>
+
+<Slide>
+# Contexte
+<img
+  src="/images/presentations/geom26/sharp.png"
+  alt="SharpNet"
+  style="width: 50%; margin: 0 auto; display: block;"
+/>
+
+</Slide>
+<Slide>
+# Introduction : Objectif
+<img
+  src="/images/presentations/geom26/cover.png"
+  alt="SharpNet"
+  style="width: 70%; margin: 0 auto; display: block;"
+/>
+</Slide>
+
+
+<Slide>
+# Introduction : Contraintes
+
+- Représentation continue : 
+	- Paramétrisation de la forme $C^\infty$
+	- Paramétrisation de la transformation $C^\infty$
+
+</Slide>
+
+<Slide noCounter>
+# Introduction : Contraintes
+
+- Représentation continue : 
+	- Paramétrisation de la forme $C^\infty$
+	- Paramétrisation de la transformation $C^\infty$
+	
+
+<img
+  src="/images/presentations/geom26/nn.gif"
+  alt="SharpNet"
+  style="width: 50%; margin: 0 auto; display: block;"
+/>
+</Slide>
+
+
+<Slide>
+# Introduction : Construction
+- Construire une architecture sur une forme : <span style="color: #FF4500;">✗</span>
+
+
+</Slide>
+
+<Slide noCounter>
+# Introduction : Construction
+- Construire une architecture sur une forme : <span style="color: #FF4500;">✗</span>
+
+- Propriété clef : conjugaison
+
+$$
+\textcolor{red}{G} = D \circ \textcolor{darkgreen}{F} \circ E 
+$$
+
+<img
+  src="/images/presentations/geom26/ED.png"
+  alt="SharpNet"
+  style="width: 50%; margin: 0 auto; display: block;"
+/>
+
+
+</Slide>
+
+
+<Slide>
+# Définition
+
+- $\Omega = S^2$
+- $\mathcal{M}$ : une forme de genus $0$
+- $\textcolor{darkgreen}{F}$ un difféomorphisme neuronal "direct"
+
+<div style={{
+  width: '100%', height: '30%', overflow: 'hidden',
+  containerType: 'inline-size',
+  display: 'flex', alignItems: 'center', justifyContent: 'center'
+}}>
+  <div style={{ width: '1200px', zoom: 'calc(100cqw / 1200px)' }}>
+    <PlyVideo
+      srcs={["/mesh/publications/volume-preserving/forw_time_0.ply"]}
+      fps={0}
+      pointSize={0.01}
+      initialZoom={2.2}
+    />
+  </div>
+</div>
+
+
+
+Plan : 
+	- Paramétrisation de $\textcolor{darkgreen}{F} : S^2 \rightarrow S^2$
+	- Paramétrisation de $\mathcal{M}$ depuis $S^2$
+
+</Slide>
+
+<Slide>
+# Paramétrisation de $\textcolor{darkgreen}{F}$
+
+- Normalizing Flows on Tori and Spheres
+- Fisher-Bingham-like normalizing flows on the sphere
+
+$$
+\textcolor{darkgreen}{F} = f^{k}_{\theta_k} \circ ... \circ f^{0}_{\theta_0} 
+$$
+
+<div style={{ height: '50%' }}>
+  <ShaderCanvas shader="geom26/anim_sphere.frag" mode="mesh" geometry="sphere" />
+</div>
+</Slide>
+
+<Slide>
+# Transformation globale : Mobius
+$$
+M_\omega(x) = \frac{1 - \|\omega\|^2}{\|x - \omega\|^2} (x - \omega) - \omega
+$$
+
+<div style={{ height: '50%' }}>
+  <ShaderCanvas
+    shader="geom26/mobius.frag"
+textBlocks={[
+  { text: "$x$",      x: 35, y: 50, color: "#1a5cff", size: 24, clicks: 1 },
+  { text: "$\\omega$", x:45, y: 30, color: "#9933ff", size: 24, clicks: 2 },
+  { text: "$M_\\omega(x)$", x:37, y: 87, color: "#E6338C", size: 24, clicks: 4 },
+]}
+  />
+</div>
+
+
+</Slide>
+
+<Slide noCounteur>
+# Transformation globale : Mobius
+$$
+M_\omega(x) = \frac{1 - \|\omega\|^2}{\|x - \omega\|^2} (x - \omega) - \omega
+$$
+
+<div style={{ height: '50%' }}>
+  <ShaderCanvas shader="geom26/mobius_glob.frag" />
+</div>
+
+
+
+
+</Slide>
+
+<Slide>
+# Transformation globale : Mobius
+$$
+M_\omega(x) = \frac{1 - \|\omega\|^2}{\|x - \omega\|^2} (x - \omega) - \omega
+$$
+
+
+<span style="color: #00FF00;">Avantages</span> : 
+- Inverse : $(M_\omega(x))^{-1} = M_{-\omega}(x)$
+
+<span style="color: #FF0000;">Limitations</span> :
+- Groupe : Rotation + Mobius
+- Conforme : Préserve les angles
+</Slide>
+
+<Slide>
+# Transformation globale : ExpMap
+
+$$
+Exp_x(v) = x \cos(\|v\|) + \frac{v}{\|v\|}\sin(\|v\|)
+$$
+
+<div style={{ display: 'flex', flexDirection: 'row', gap: '1rem', height: '30%' }}>
+
+  <div style={{ flex: 1, minWidth: 0, height: '100%', display: 'flex', flexDirection: 'column' }}>
+    <div style={{ color: '#000', fontSize: '1.2rem', marginBottom: '0.5rem', textAlign: 'center', position: 'relative', zIndex: 2 }}>$v$ libre</div>
+    <div style={{ flex: 1, minHeight: 0 }}>
+      <ShaderCanvas shader="geom26/exp_map_degen.frag" mode="mesh" geometry="sphere" />
+    </div>
+  </div>
+
+  <div style={{ flex: 1, minWidth: 0, height: '100%', display: 'flex', flexDirection: 'column' }}>
+    <div style={{ color: '#000', fontSize: '1.2rem', marginBottom: '0.5rem', textAlign: 'center', position: 'relative', zIndex: 2  }}>$v = - \nabla CVX$</div>
+    <div style={{ flex: 1, minHeight: 0 }}>
+      <ShaderCanvas shader="geom26/exp_map_diffeo.frag" mode="mesh" geometry="sphere" />
+    </div>
+  </div>
+
+</div>
+
+<span style="color: #00FF00;">Avantages</span> : 
+- Géodésique
+
+<span style="color: #FF0000;">Limitations</span> :
+- "Non-inversible"
+
+</Slide>
+
+<Slide>
+# Transformation globale : Projection Linéaire
+
+Projection linéaire : $LP(x) = \frac{Ax}{\|Ax\|}$ , $LP^{-1}(x) = \frac{A^{-1}x}{\|A^{-1}x\|}$
+
+<div style={{ height: '50%' }}>
+  <ShaderCanvas shader="geom26/PL.frag" />
+</div>
+<span style="color: #FF0000;">Limitations</span> :
+- Symétrique
+- Groupe
+
+</Slide>
+
+<Slide>
+# Transformation globale : Projection Linéaire
+
+Projection linéaire : $LP(x) = \frac{Ax + a}{\|Ax + a\|}$
+
+<div style={{ height: '50%' }}>
+  <ShaderCanvas shader="geom26/PL2.frag" />
+</div>
+
+</Slide>
+
+<Slide>
+# Transformation directionnelle
+Partitionnement de la sphère : 
+<div style={{ height: '70%' }}>
+  <ShaderCanvas
+    shader="geom26/sphere.frag"
+    textBlocks={[
+     { text: "$d$", x: 53, y: 30, color: "#000000", size: 28, clicks: 1 },
+      { text: "parallèle", x: 67, y: 10, color: "#9933ff", size: 28, clicks: 2 },
+      { text: "méridien",  x: 75, y: 55, color: "#1a99e6", size: 28, clicks: 3 },
+    ]}
+  />
+</div>
+</Slide>
+
+<Slide>
+# Transformation directionnelle
+$$
+x = c d + z
+$$
+
+<div style={{ display: 'flex', flexDirection: 'row', gap: '1rem', height: '60%' }}>
+
+  <div style={{ flex: 1, minWidth: 0, height: '100%', display: 'flex', flexDirection: 'column' }}>
+    <div style={{ color: '#111', fontSize: '1.2rem', marginBottom: '0.5rem', textAlign: 'center', position: 'relative', zIndex: 2 }}>
+      Tranche méridienne
+    </div>
+    <div style={{ height: '70%' }}>
+      <ShaderCanvas shader="geom26/meridien.frag"
+        textBlocks={[
+          { text: "$x$", x: 65, y: 14, color: "#1a5cff", size: 20 },
+          { text: "$d$", x: 50, y: 5,  color: "#000000", size: 20 },
+          { text: "$c$", x: 47, y: 17, color: "#00FF00", size: 20 },
+          { text: "$z$", x: 55, y: 26, color: "#e6338c", size: 20 },
+        ]} />
+    </div>
+  </div>
+
+  <div style={{ flex: 1, minWidth: 0, height: '100%', display: 'flex', flexDirection: 'column' }}>
+    <div style={{ color: '#111', fontSize: '1.2rem', marginBottom: '0.5rem', textAlign: 'center', position: 'relative', zIndex: 2 }}>
+      Tranche parallèle
+    </div>
+    <div style={{ height: '70%' }}>
+      <ShaderCanvas shader="geom26/parallele.frag"
+        textBlocks={[
+          { text: "$x$", x: 65, y: 52, color: "#1a5cff", size: 20 },
+          { text: "$c$", x: 48, y: 45, color: "#00FF00", size: 20 },
+          { text: "$z$", x: 55, y: 44, color: "#e6338c", size: 20 },
+        ]} />
+    </div>
+  </div>
+
+</div>
+
+- Tranche parallèle : Transformations globales sur $S^1$ de $\textcolor{blue}{x}$
+
+
+</Slide>
+
+
+<Slide>
+# Transformation méridienne
+
+Relation $c^2 = 1 - \|z\|^2$ -> Bijection 1D sur $c$
+$$
+y = h(c)  d + \alpha z \hspace{0.5cm} \alpha = \sqrt{\dfrac{1-h(c)^2}{1-c^2}}
+$$
+
+<div style={{ height: '50%' }}>
+<ShaderCanvas shader="geom26/zoom.frag"
+  textBlocks={[
+    { text: "$x$", x: 57, y: 12, color: "#1a5cff", size: 28 },
+    { text: "$c$", x: 48, y: 20, color: "#00FF00", size: 28 },
+    { text: "$z$", x: 53, y: 25, color: "#d9192b", size: 28 },
+    { text: "$h(c)$", x: 46, y: 32, color: "#ff8000", size: 24, clicks: 1 },
+    { text: "$\\alpha z$", x: 55, y: 36, color: "#d9192b", size: 28, clicks: 2 },
+    { text: "$y$", x: 62, y: 28, color: "#f045f0", size: 28, clicks: 2 },
+  ]} />
+</div>
+
+</Slide>
+
+
+<Slide>
+# Transformation méridienne
+
+$$
+y = h(c)  d + \alpha z
+$$
+
+<style>{`.zr{display:flex;gap:1rem;height:70%}.zc{flex:1;min-width:0;height:80%;display:flex;flex-direction:column}.zt{color:#000;font-size:1.2rem;margin-bottom:.5rem;text-align:center;position:relative;z-index:2}.zv{flex:1;min-height:0}`}</style>
+<div className="zr">
+  <div className="zc"><div className="zt">$1-(1-c)^4$</div><div className="zv"><ShaderCanvas shader="geom26/zoom1.frag" /></div></div>
+  <div className="zc"><div className="zt">$sgn(c)c^4$</div><div className="zv"><ShaderCanvas shader="geom26/zoom2.frag" /></div></div>
+  <div className="zc"><div className="zt">$\tanh(c)$</div><div className="zv"><ShaderCanvas shader="geom26/zoom3.frag" /></div></div>
+</div>
+</Slide>
+
+
+<Slide>
+# Paramétrisation de $\mathcal{M}$ 
+
+ - Neural Geometry Processing via Spherical Neural Surfaces
+
+
+$$
+D : \R^3 \rightarrow \R^3 \\
+ D({S^2}) = \mathcal{M}
+$$
+
+<img
+  src="/images/presentations/geom26/SnS.png"
+  alt="SharpNet"
+  style="width: 90%; margin: 0 auto; display: block;"
+/>
+<small>[Williamson 2025](EG)</small>
+
+</Slide>
+<Slide>
+# Entrainement
+
+- D : Architecture résiduelle <span style="color: #FF0000;">sans garantie de bijectivité</span>
+- Losses : 
+$$
+L_{MSE} = \frac{1}{N} \sum_i \| D(p_i) - q_i \|^2 \\
+L_{normal} = \frac{2}{N} \sum_i \| \textcolor{darkblue}{\tilde{n}_{D(p_i)}} - n_{q_i} \|^2 
+$$
+
+<img
+  src="/images/presentations/geom26/grenouille.png"
+  alt="SharpNet"
+  style="width: 80%; margin: 0 auto; display: block;"
+/>
+<small>[Williamson 2025](EG)</small>
+
+</Slide>
+<Slide>
+# Calcul différentiel : Jacobien surfacique
+
+$$
+D \rightarrow J_D = \left[ \partial_x D,\partial_y D, \partial_z D  \right] \in \R^{3 \times 3} \text{(autodiff)}
+$$
+
+- $S^2$ : 2 dimensions -> Jacobien surfacique
+
+$$
+J_{D_{|S^2}} = J_DR \in \R^{3 \times 2} 
+$$
+
+<img
+  src="/images/presentations/geom26/R.svg"
+  alt="SharpNet"
+  style="width: 80%; margin: 0 auto; display: block;"
+/>
+
+</Slide>
+
+<Slide noCounter>
+# Calcul différentiel : Jacobien surfacique
+
+$$
+D \rightarrow J_D = \left[ \partial_x D,\partial_y D, \partial_z D  \right] \in \R^{3 \times 3} \text{(autodiff)}
+$$
+
+- $S^2$ : 2 dimensions -> Jacobien surfacique
+
+$$
+J_{D_{|S^2}} = 
+\begin{pmatrix}
+\vert & \vert\\
+\partial_u D & \partial_v D\\
+\vert & \vert
+\end{pmatrix}
+$$
+
+Avec $u,v$ les coordonnées dans la base $R$ 
+
+</Slide>
+
+<Slide noCounter>
+# Calcul différentiel : Normales
+
+$$
+D \rightarrow J_D = \left[ \partial_x D,\partial_y D, \partial_z D  \right] \in \R^{3 \times 3} \text{(autodiff)}
+$$
+
+- $S^2$ : 2 dimensions -> Jacobien surfacique
+
+$$
+J_{D_{|S^2}} = 
+\begin{pmatrix}
+\vert & \vert\\
+\partial_u D & \partial_v D\\
+\vert & \vert
+\end{pmatrix}
+$$
+
+Calcul de la normale: 
+
+$$
+n_D = \frac{D_u \times D_v}{\| D_u \times D_v\|}
+$$
+
+</Slide>
+<Slide>
+# Calcul différentiel : Formes fondamentales
+
+$1^{er}$ Forme fondamentale :
+$$
+\mathrm{I}_D =
+\begin{pmatrix}
+E & F\\
+F & G
+\end{pmatrix}
+=\left(J_{D_{|S^2}}\right)^T
+J_{D_{|S^2}}
+$$
+
+$2^{nd}$ Forme fondamentale :
+$$
+
+\mathrm{II}_{D}
+=
+\begin{pmatrix}
+e & f\\
+f & g
+\end{pmatrix}
+=
+\begin{pmatrix}
+\partial_u^2 D\cdot\mathbf n_{D} &
+\partial_{uv} D\cdot\mathbf n_{D}\\
+\partial_{uv} D\cdot\mathbf n_{D} &
+\partial_v^2 D\cdot\mathbf n_{D}
+\end{pmatrix}.
+
+$$
+
+Courbures: 
+
+$$
+\kappa_{gauss}=\frac{eg-f^2}{EG-F^2},
+\qquad
+\kappa_{mean}=\frac{Eg-2Ff+Ge}{2(EG-F^2)}.
+$$
+
+LBO, spectres, ...
+</Slide>
+
+<Slide>
+# Exemple pratique
+
+### Sur $\mathcal{M}$ : 
+- $f : \mathcal{M} \rightarrow \R$, que l'on veut approcher par $e_\theta$ : $S^2 \rightarrow \R$ (MSE)
+
+<img
+  src="/images/presentations/geom26/ED.png"
+  alt="SharpNet"
+  style={{ position: 'absolute', top: '10rem', right: '1rem', width: '30%', zIndex: 5, pointerEvents: 'none' }}
+/>
+$$
+\begin{aligned}
+\|f - e_\theta \circ E\|^2_{\mathcal{M}} &= \int_\mathcal{M} |f(x) -e_\theta \circ E (x) |^2 \mathrm{d}x \\
+	 
+	 \tiny{(\mathcal{M} = D(S^2)) \rightarrow x = D(y)} &= \int_{S^2} | f \circ D  (y)- e_\theta \circ E \circ D (y)|^2 \hspace{.1cm}|det(J_D)(y)| \mathrm{d}y \\
+	 &= \int_{S^2} | f \circ D (y)- e_0 \circ \textcolor{darkgreen}{F}_\theta (y)|^2 \hspace{.1cm}|det(J_D)(y)| \mathrm{d}y \\
+\end{aligned}
+$$
+
+</Slide>
+
+<Slide>
+# Exemple pratique
+
+### Sur $\mathcal{TM}$ : 
+- $v : \mathcal{M} \rightarrow \mathcal{TM}$, que l'on veut approcher par $u_\theta$ : $S^2 \rightarrow \mathcal{T}S^2$  (MSE)
+
+<img
+  src="/images/presentations/geom26/ED.png"
+  alt="SharpNet"
+  style={{ position: 'absolute', top: '10rem', right: '1rem', width: '30%', zIndex: 5, pointerEvents: 'none' }}
+/>
+
+
+$$
+\begin{aligned}
+\|v - J_D u_\theta \circ E\|^2_{\mathcal{TM}} &= \int_\mathcal{M} \|v(x) - J_D u_\theta \circ E (x) \|^2_2 \mathrm{d}x \\
+	 
+	 \tiny{(\mathcal{M} = D(S^2)) \rightarrow x = D(y)} &= \int_{S^2} \| v  \circ D(y)- J_D  u_\theta \circ E \circ D (y)\|^2_2 \hspace{.1cm}|det(J_D)(y)| \mathrm{d}y \\
+	 \tiny{\exist w \in \mathcal{TS^2} / J_Dw = v \circ D} &= \int_{S^2} \| J_D (w (y) -   u_\theta (y))\|^2_2 \hspace{.1cm}|det(J_D)(y)| \mathrm{d}y \\
+	&= \int_{S^2} \| w \circ D (y)-   \partial \textcolor{darkgreen}{F}_\theta (y)\|^2_{J_D^T J_D} \hspace{.1cm}|det(J_D)(y)| \mathrm{d}y \\
+\end{aligned}
+$$
+
+
+</Slide>
+
+<Slide>
+# Application : Transport Optimal sur variété
+<div style={{ inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', pointerEvents: 'none', zIndex: 10 }}>
+  <span style={{ fontSize: '5rem', fontWeight: 900, color: 'rgba(230,40,40,0.75)' }}>WIP</span>
+</div>
+
+<img
+  src="/images/presentations/geom26/animation.gif"
+  alt="SharpNet"
+  style="width: 80%; margin: 0 auto; display: block;"
+/>
+
+</Slide>
+
+</Presentation>

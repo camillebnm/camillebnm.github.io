@@ -405,6 +405,7 @@ void main() {
         antialias: cfg.mode === 'mesh',
         powerPreference: 'high-performance',
       });
+      renderer.setClearColor(0xffffff, 1);   // ← fond blanc
     } catch {
       fail('WebGL est indisponible sur ce navigateur.');
       return;
