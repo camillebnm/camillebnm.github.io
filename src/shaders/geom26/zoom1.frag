@@ -4,7 +4,7 @@ uniform int u_clickCount;
 const int N = 24;
 
 float aaf(float d) { float w = 1.5 * fwidth(d); return 1.0 - smoothstep(-w, w, d); }
-float h1(float c) { return 1.0 - pow(1.0 - c, 4.0) / 8.0; }   // 0 clic : vers le pôle +d
+float h1(float c) { return 2.*pow(((c+1.)/2.), 1./4.) -1.; }   // 0 clic : vers le pôle +d
 
 
 float sdSeg(vec2 p, vec2 a, vec2 b) {
